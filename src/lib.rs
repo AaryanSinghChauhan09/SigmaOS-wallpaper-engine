@@ -1,9 +1,10 @@
 //! SigmaOS-wallpaper-engine — Wallpaper management for SigmaOS.
 
 use std::collections::HashMap;
+use serde::{Deserialize, Serialize};
 
 /// Wallpaper source
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WallpaperSource {
     /// Static image
     Image,
@@ -16,7 +17,7 @@ pub enum WallpaperSource {
 }
 
 /// Wallpaper transition
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WallpaperTransition {
     /// Instant switch
     Instant,
@@ -31,7 +32,7 @@ pub enum WallpaperTransition {
 }
 
 /// Monitor background
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MonitorBackground {
     pub output_name: String,
     pub image_path: String,
@@ -142,6 +143,22 @@ impl WallpaperManager {
             return true;
         }
         false
+    }
+
+    /// Persistable snapshot of manager state.
+    pub fn snapshot(&self) -> (Vec<MonitorBackground>, bool, u64) {
+        (self.backgrounds.values().cloned().collect(), self.slideshow_enabled, self.slideshow_interval_secs)
+    }
+
+    /// Restore manager state from a snapshot.
+    pub fn restore(backgrounds: Vec<MonitorBackground>, slideshow_enabled: bool, slideshow_interval_secs: u64) -> Self {
+        let mut mgr = Self::new();
+        for bg in backgrounds {
+            mgr.backgrounds.insert(bg.output_name.clone(), bg);
+        }
+        mgr.slideshow_enabled = slideshow_enabled;
+        mgr.slideshow_interval_secs = slideshow_interval_secs;
+        mgr
     }
 }
 
