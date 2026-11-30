@@ -14,3 +14,10 @@ cargo test
 ```
 
 Part of the SigmaOS multi-repository component ecosystem.
+
+## Commands
+
+`sigmaos-wallpaper-engine` — Wallpaper slideshow engine.
+
+- `start/stop/config/interval`
+- State persists under `$XDG_STATE_HOME/sigmaos/` or `$XDG_CONFIG_HOME/sigmaos/`.
