@@ -4,7 +4,7 @@ tier = 3
 stability = "beta"
 language = "rust"
 description = "Wallpaper set / slideshow / randomiser"
-upstream = ["https://github.com/omacom/owe"]
+upstream = ["https://github.com/AaryanSinghChauhan09/owe"]
 
 [contract]
 provides = ["wallpaper-daemon", "multi-monitor-background", "slideshow-timer"]
