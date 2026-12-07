@@ -1,7 +1,7 @@
 //! SigmaOS-wallpaper-engine — Wallpaper management for SigmaOS.
 
-use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 /// Wallpaper source
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -66,7 +66,9 @@ pub struct WallpaperManager {
 }
 
 impl WallpaperManager {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     /// Set background for a monitor
     pub fn set_background(&mut self, output: &str, path: &str) {
@@ -147,11 +149,19 @@ impl WallpaperManager {
 
     /// Persistable snapshot of manager state.
     pub fn snapshot(&self) -> (Vec<MonitorBackground>, bool, u64) {
-        (self.backgrounds.values().cloned().collect(), self.slideshow_enabled, self.slideshow_interval_secs)
+        (
+            self.backgrounds.values().cloned().collect(),
+            self.slideshow_enabled,
+            self.slideshow_interval_secs,
+        )
     }
 
     /// Restore manager state from a snapshot.
-    pub fn restore(backgrounds: Vec<MonitorBackground>, slideshow_enabled: bool, slideshow_interval_secs: u64) -> Self {
+    pub fn restore(
+        backgrounds: Vec<MonitorBackground>,
+        slideshow_enabled: bool,
+        slideshow_interval_secs: u64,
+    ) -> Self {
         let mut mgr = Self::new();
         for bg in backgrounds {
             mgr.backgrounds.insert(bg.output_name.clone(), bg);
@@ -170,7 +180,10 @@ mod tests {
     fn test_wallpaper_assignment() {
         let mut mgr = WallpaperManager::new();
         mgr.set_background("DP-1", "/usr/share/wallpapers/sigma-dark.png");
-        assert_eq!(mgr.get_image("DP-1"), Some("/usr/share/wallpapers/sigma-dark.png"));
+        assert_eq!(
+            mgr.get_image("DP-1"),
+            Some("/usr/share/wallpapers/sigma-dark.png")
+        );
     }
 
     #[test]
@@ -178,7 +191,7 @@ mod tests {
         let mut mgr = WallpaperManager::new();
         mgr.set_background("DP-1", "/wallpapers/a.png");
         mgr.set_background("HDMI-A-1", "/wallpapers/b.png");
-        
+
         assert_eq!(mgr.get_image("DP-1"), Some("/wallpapers/a.png"));
         assert_eq!(mgr.get_image("HDMI-A-1"), Some("/wallpapers/b.png"));
         assert_eq!(mgr.list_outputs().len(), 2);
@@ -189,7 +202,7 @@ mod tests {
         let mut mgr = WallpaperManager::new();
         mgr.set_background("DP-1", "/old.png");
         mgr.set_background("DP-1", "/new.png");
-        
+
         assert_eq!(mgr.get_image("DP-1"), Some("/new.png"));
         assert_eq!(mgr.list_outputs().len(), 1);
     }
@@ -198,7 +211,7 @@ mod tests {
     fn test_remove_background() {
         let mut mgr = WallpaperManager::new();
         mgr.set_background("DP-1", "/wall.png");
-        
+
         assert!(mgr.remove_background("DP-1"));
         assert_eq!(mgr.get_image("DP-1"), None);
         assert!(!mgr.remove_background("DP-1"));
@@ -217,7 +230,7 @@ mod tests {
             dim_opacity: 0.3,
         };
         mgr.set_background_configured(bg);
-        
+
         let got = mgr.get_background("eDP-1").unwrap();
         assert_eq!(got.source, WallpaperSource::Video);
         assert_eq!(got.blur_radius, 10);
@@ -228,11 +241,11 @@ mod tests {
     fn test_slideshow() {
         let mut mgr = WallpaperManager::new();
         assert!(!mgr.is_slideshow_active());
-        
+
         mgr.enable_slideshow(300);
         assert!(mgr.is_slideshow_active());
         assert_eq!(mgr.slideshow_interval(), 300);
-        
+
         mgr.disable_slideshow();
         assert!(!mgr.is_slideshow_active());
     }
@@ -241,14 +254,14 @@ mod tests {
     fn test_blur_dim() {
         let mut mgr = WallpaperManager::new();
         mgr.set_background("DP-1", "/wp.png");
-        
+
         assert!(mgr.set_blur("DP-1", 20));
         assert!(mgr.set_dim("DP-1", 0.5));
-        
+
         let bg = mgr.get_background("DP-1").unwrap();
         assert_eq!(bg.blur_radius, 20);
         assert!((bg.dim_opacity - 0.5).abs() < 0.01);
-        
+
         // Dim clamps to [0,1]
         mgr.set_dim("DP-1", 2.0);
         assert!((mgr.get_background("DP-1").unwrap().dim_opacity - 1.0).abs() < 0.01);

@@ -3,8 +3,8 @@
 //! Backed by `sigmaos_wallpaper_engine::WallpaperManager`.
 //! State persists as JSON under `$XDG_STATE_HOME/sigmaos/wallpaper-engine.json`.
 
-use sigmaos_wallpaper_engine::{MonitorBackground, WallpaperManager};
 use serde::{Deserialize, Serialize};
+use sigmaos_wallpaper_engine::{MonitorBackground, WallpaperManager};
 use std::env;
 use std::fs;
 use std::path::PathBuf;
@@ -21,7 +21,9 @@ fn state_path() -> PathBuf {
     let base = env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            let mut p = env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"));
+            let mut p = env::var_os("HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("/tmp"));
             p.push(".local/state");
             p
         });
@@ -31,7 +33,11 @@ fn state_path() -> PathBuf {
 fn load() -> WallpaperManager {
     if let Ok(text) = fs::read_to_string(state_path()) {
         if let Ok(s) = serde_json::from_str::<State>(&text) {
-            return WallpaperManager::restore(s.backgrounds, s.slideshow_enabled, s.slideshow_interval_secs);
+            return WallpaperManager::restore(
+                s.backgrounds,
+                s.slideshow_enabled,
+                s.slideshow_interval_secs,
+            );
         }
     }
     WallpaperManager::new()
@@ -43,7 +49,11 @@ fn save(mgr: &WallpaperManager) -> Result<(), String> {
         fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
     }
     let (backgrounds, slideshow_enabled, slideshow_interval_secs) = mgr.snapshot();
-    let s = State { backgrounds, slideshow_enabled, slideshow_interval_secs };
+    let s = State {
+        backgrounds,
+        slideshow_enabled,
+        slideshow_interval_secs,
+    };
     let text = serde_json::to_string_pretty(&s).map_err(|e| e.to_string())?;
     fs::write(&path, text).map_err(|e| format!("cannot write {}: {e}", path.display()))
 }
@@ -86,8 +96,13 @@ fn main() {
                 match mgr.get_background(&args[1]) {
                     Some(bg) => println!(
                         "{}: {} (source={:?} transition={:?} {}ms blur={} dim={})",
-                        bg.output_name, bg.image_path, bg.source, bg.transition,
-                        bg.transition_duration_ms, bg.blur_radius, bg.dim_opacity
+                        bg.output_name,
+                        bg.image_path,
+                        bg.source,
+                        bg.transition,
+                        bg.transition_duration_ms,
+                        bg.blur_radius,
+                        bg.dim_opacity
                     ),
                     None => return Err(format!("no background for output '{}'", args[1])),
                 }
@@ -139,7 +154,9 @@ fn main() {
                 if args.len() != 2 {
                     return Err("usage: sigmaos-wallpaper-engine slideshow <interval-secs>".into());
                 }
-                let secs: u64 = args[1].parse().map_err(|_| "invalid interval".to_string())?;
+                let secs: u64 = args[1]
+                    .parse()
+                    .map_err(|_| "invalid interval".to_string())?;
                 mgr.enable_slideshow(secs);
                 save(&mgr)?;
                 println!("slideshow enabled: {}s", secs);
@@ -151,7 +168,14 @@ fn main() {
             }
             "status" => {
                 println!("outputs: {}", mgr.list_outputs().len());
-                println!("slideshow: {}", if mgr.is_slideshow_active() { format!("{}s", mgr.slideshow_interval()) } else { "off".into() });
+                println!(
+                    "slideshow: {}",
+                    if mgr.is_slideshow_active() {
+                        format!("{}s", mgr.slideshow_interval())
+                    } else {
+                        "off".into()
+                    }
+                );
                 println!("state: {}", state_path().display());
             }
             other => return Err(format!("unknown command: {other}")),
