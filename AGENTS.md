@@ -1,4 +1,4 @@
-# AGENTS.md — SigmaOS-SigmaOS-wallpaper-engine
+# AGENTS.md — SigmaOS-wallpaper-engine
 
 Machine-readable rules for AI agents working in this repository.
 
