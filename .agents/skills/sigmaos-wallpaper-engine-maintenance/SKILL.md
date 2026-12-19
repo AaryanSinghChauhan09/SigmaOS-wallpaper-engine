@@ -1,6 +1,6 @@
 ---
 name: sigmaos-wallpaper-engine-maintenance
-description: Maintain SigmaOS-wallpaper-engine (system): Wallpaper set / slideshow / randomiser
+description: "Maintain SigmaOS-wallpaper-engine (system): Wallpaper set / slideshow / randomiser"
 ---
 
 # SigmaOS-wallpaper-engine Maintenance & Parity Skill
