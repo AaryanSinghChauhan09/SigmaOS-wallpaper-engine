@@ -4,7 +4,7 @@ Wallpaper set / slideshow / randomiser
 
 ## Component contract
 
-- **Provides:** wallpaper-daemon, multi-monitor-background, slideshow-timer
+- **Provides:** `wallpaper-daemon`, `multi-monitor-background`, `slideshow-timer`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
