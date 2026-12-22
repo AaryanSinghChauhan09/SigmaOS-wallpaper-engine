@@ -3,7 +3,7 @@ name = "sigmaos_wallpaper_engine"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Dynamic desktop wallpaper daemon supporting multi-monitor display and slideshow transitions"
+description = "Wallpaper set / slideshow / randomiser"
 
 [lib]
 name = "sigmaos_wallpaper_engine"
