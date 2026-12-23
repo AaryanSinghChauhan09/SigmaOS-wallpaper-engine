@@ -3,7 +3,7 @@
 - **Description:** Wallpaper set / slideshow / randomiser
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~472 non-empty LOC
-- **Tests:** none detected
+- **Tests:** inline/unit tests detected
 - **Provides:** `wallpaper-daemon`, `multi-monitor-background`, `slideshow-timer`
 - **Depends on:** `SigmaOS-system`
 
